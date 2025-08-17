@@ -1,0 +1,463 @@
+<?php
+require_once "./db-creds.php";
+session_start();
+
+if (!isset($_SESSION['admin-login']) || $_SESSION['admin-login'] !== true) {
+    header("Location: ./login.php");
+    exit();
+}
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
+    // Retrieve form inputs
+    $traineeName = $_POST["trainee-name"];
+    $traineeEmail = $_POST["trainee-email"];
+    $traineePhone = $_POST["trainee-phone"];
+    $traineeAge = $_POST["trainee-age"];
+    $traineeGender = $_POST["trainee-gender"];
+    $traineeHeight = $_POST["trainee-height"];
+    $traineeCurrentWeight = $_POST["trainee-current-weight"];
+    $traineeIdealWeight = $_POST["trainee-ideal-weight"];
+    $traineeRequirement = $_POST["trainee-requirement"];
+    $traineeCalorieRecommendation = $_POST["trainee-calorie-recommendation"];
+    $traineeDailyProteinIntake = $_POST["trainee-daily-protein-intake"];
+    $traineeDailyFatIntake = $_POST["trainee-daily-fat-intake"];
+    $traineeDailyCarbsIntake = $_POST["trainee-daily-carbs-intake"];
+    $traineeProteinCalories = $_POST["trainee-protein-calories"];
+    $traineeFatCalories = $_POST["trainee-fat-calories"];
+    $traineeCarbsCalories = $_POST["trainee-carbs-calories"];
+    $traineeProteinQuantity = $_POST["trainee-protein-quantity"];
+    $traineeFatQuantity = $_POST["trainee-fat-quantity"];
+    $traineeCarbsQuantity = $_POST["trainee-carbs-quantity"];
+
+
+    // Validate macronutrient intake
+    $totalMacronutrients = $traineeDailyProteinIntake + $traineeDailyFatIntake + $traineeDailyCarbsIntake;
+
+    if ($totalMacronutrients !== 100) {
+        echo "<script>alert('Error: The sum of Daily Protein Intake, Daily Fat Intake, and Daily Carbs Intake must be exactly 100.'); window.history.back();</script>";
+        exit();
+    }
+
+    // Insert data into the database
+    $sql = "INSERT INTO trainee (
+                traineeName, traineeEmail, traineePhone, traineeAge, traineeGender, traineeHeight, 
+                traineeCurrentWeight, traineeIdealWeight, traineeRequirement, traineeDailyCalorieRecommendation, 
+                traineeDailyProteinIntake, traineeDailyFatIntake, traineeDailyCarbsIntake, 
+                traineeProteinCalories, traineeFatCalories, traineeCarbsCalories, 
+                traineeProteinQuantity, traineeFatQuantity, traineeCarbsQuantity
+            ) VALUES (
+                '$traineeName', '$traineeEmail', '$traineePhone', '$traineeAge', '$traineeGender', '$traineeHeight', 
+                '$traineeCurrentWeight', '$traineeIdealWeight', '$traineeRequirement', '$traineeCalorieRecommendation', 
+                '$traineeDailyProteinIntake', '$traineeDailyFatIntake', '$traineeDailyCarbsIntake', 
+                '$traineeProteinCalories', '$traineeFatCalories', '$traineeCarbsCalories', 
+                '$traineeProteinQuantity', '$traineeFatQuantity', '$traineeCarbsQuantity'
+            )";
+
+    if (mysqli_query($link, $sql)) {
+        echo '<script>alert("Trainee record inserted successfully!"); window.location.href="./view-all-trainee-records.php";</script>';
+        exit();
+    } else {
+        echo "<script>alert('Error: " . mysqli_error($link) . "'); window.history.back();</script>";
+    }
+}
+?>
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="author" content="Digimag">
+    <meta name="title" content="Mags Studios | Admin Dashboard">
+    <meta name="description" content="Mags Studios | Admin Dashboard">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Mags Studios | Admin Dashboard</title>
+    <link rel="shortcut icon" href="../assets/images/0/logo/favicon/favicon.ico">
+
+    <!-- Daterangepicker css -->
+    <link rel="stylesheet" href="assets/vendor/daterangepicker/daterangepicker.css">
+
+    <!-- Vector Map css -->
+    <link rel="stylesheet" href="assets/vendor/admin-resources/jquery.vectormap/jquery-jvectormap-1.2.2.css">
+
+    <!-- Theme Config Js -->
+    <script src="assets/js/config.js"></script>
+
+    <!-- App css -->
+    <link href="assets/css/app.min.css" rel="stylesheet" type="text/css" id="app-style" />
+
+    <!-- Icons css -->
+    <link href="assets/css/icons.min.css" rel="stylesheet" type="text/css" />
+    <script src="../assets/js/tinymce/tinymce.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+    <script>
+        tinymce.init({
+            selector: 'textarea',
+            plugins: [
+                'a11ychecker', 'advlist', 'advcode', 'advtable', 'autolink', 'checklist', 'export',
+                'lists', 'link', 'image', 'charmap', 'preview', 'anchor', 'searchreplace', 'visualblocks',
+                'powerpaste', 'fullscreen', 'formatpainter', 'insertdatetime', 'media', 'table', 'help', 'wordcount'
+            ],
+            toolbar: 'bold italic alignleft aligncenter alignright alignjustify ' +
+                'bullist numlist checklist outdent indent | code table help',
+            menubar: false,
+            statusbar: false,
+            height: 300
+        });
+    </script>
+</head>
+
+<body>
+    <!-- Begin page -->
+    <div class="wrapper">
+
+        <?php include "./header.php" ?>
+
+        <!-- ============================================================== -->
+        <!-- Start Page Content here -->
+        <!-- ============================================================== -->
+
+        <div class="content-page">
+            <div class="content">
+
+                <!-- Start Content-->
+                <div class="container-fluid">
+
+                    <!-- start page title -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="page-title-box">
+                                <h2 class="my-4 text-center text-black">Add Trainee Record</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- end page title -->
+
+                </div>
+                <!-- container -->
+
+            </div>
+            <!-- content -->
+            <div class="main">
+                <div class="container-fluid row m-0 p-0">
+                    <div class='col-md-3'></div>
+                    <div class="col-md-6 p-0">
+                        <form class="row px-2 pb-5 pt-0" action='<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>'
+                            method='POST'>
+
+                            <!-- Trainee Name -->
+                            <div class="col-md-12 mb-3 form-inputs">
+                                <label for="trainee-name" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Name</b></label>
+                                <input type="text" class="form-control rounded-pill" id="trainee-name"
+                                    name="trainee-name" placeholder="Enter Full Name">
+                            </div>
+
+                            <!-- Trainee Email -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-email" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Email</b></label>
+                                <input type="email" class="form-control rounded-pill" id="trainee-email"
+                                    name="trainee-email" placeholder="Enter Email ID">
+                            </div>
+
+                            <!-- Trainee Phone No. -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-phone" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Phone Number</b></label>
+                                <input type="text" class="form-control rounded-pill" id="trainee-phone"
+                                    name="trainee-phone" placeholder="Enter Phone Number">
+                            </div>
+
+                            <!-- Trainee Age -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-age" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Age (in years)</b></label>
+                                <input type="number" class="form-control rounded-pill" id="trainee-age"
+                                    name="trainee-age" placeholder="Enter Age">
+                            </div>
+
+                            <!-- Trainee Gender -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-gender" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium">Trainee Gender</label>
+                                <select class="form-control rounded-pill" name="trainee-gender" id="trainee-gender"
+                                    required>
+                                    <option value="" selected disabled>Select Gender</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+
+                            <!-- Trainee Height -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-height" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Height (in cm)</b></label>
+                                <input type="number" class="form-control rounded-pill" id="trainee-height"
+                                    name="trainee-height" placeholder="Enter Height">
+                            </div>
+
+
+                            <!-- Trainee Current Weight -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-current-weight" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Current Weight (in
+                                        kg)</b></label>
+                                <input type="number" class="form-control rounded-pill" id="trainee-current-weight"
+                                    name="trainee-current-weight" placeholder="Enter Current Weight">
+                            </div>
+
+                            <!-- Trainee Ideal Weight -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-ideal-weight" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Ideal Weight (in kg)</b></label>
+                                <input type="number" class="form-control rounded-pill" id="trainee-ideal-weight"
+                                    name="trainee-ideal-weight" placeholder="Enter Ideal Weight">
+                            </div>
+
+                            <!-- Trainee Plan Requirement -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-requirement" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium">Trainee Plan Requirement</label>
+                                <select class="form-control rounded-pill" name="trainee-requirement"
+                                    id="trainee-requirement" required>
+                                    <option value="" selected disabled>Select Plan</option>
+                                    <option value="super-deficit">Super Deficit (IBW*20)</option>
+                                    <option value="deficit">Calories Deficit (IBW*25)</option>
+                                    <option value="maintenance">Maintenance (IBW*30)</option>
+                                    <option value="surplus">Surplus (IBW*35)</option>
+                                    <option value="surplus-40">Surplus 40 (IBW*40)</option>
+                                    <option value="super-surplus">Super Surplus 45 (IBW*45)</option>
+                                </select>
+                            </div>
+
+                            <!-- Trainee Calorie Recommendation -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-calorie-recommendation" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Calorie
+                                        Recommendation</b></label>
+                                <input type="number" class="form-control rounded-pill"
+                                    id="trainee-calorie-recommendation" name="trainee-calorie-recommendation"
+                                    placeholder="Enter Calorie Recommendation">
+                            </div>
+
+                            <!-- Trainee Daily Protein Intake -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-daily-protein-intake" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Daily Protein Intake
+                                        %</b></label>
+                                <input type="number" class="form-control rounded-pill" id="trainee-daily-protein-intake"
+                                    name="trainee-daily-protein-intake" placeholder="Enter Daily Protein Intake">
+                            </div>
+
+                            <!-- Trainee Daily Fat Intake -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-daily-fat-intake" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Daily Fat Intake %</b></label>
+                                <input type="number" class="form-control rounded-pill" id="trainee-daily-fat-intake"
+                                    name="trainee-daily-fat-intake" placeholder="Enter Daily Fat Intake">
+                            </div>
+
+                            <!-- Trainee Daily Carbs Intake -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-daily-carbs-intake" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Daily Carbs Intake %</b></label>
+                                <input type="number" class="form-control rounded-pill" id="trainee-daily-carbs-intake"
+                                    name="trainee-daily-carbs-intake" placeholder="Enter Daily Carbs Intake">
+                            </div>
+
+                            <!-- Trainee Protein Calories -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-protein-calories" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Protein Calories</b></label>
+                                <input type="number" class="form-control rounded-pill" id="trainee-protein-calories"
+                                    name="trainee-protein-calories" placeholder="Enter Protein Calories">
+                            </div>
+
+                            <!-- Trainee Fat Calories -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-fat-calories" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Fat Calories</b></label>
+                                <input type="number" class="form-control rounded-pill" id="trainee-fat-calories"
+                                    name="trainee-fat-calories" placeholder="Enter Fat Calories">
+                            </div>
+
+
+                            <!-- Trainee Carbs Calories -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-carbs-calories" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Carbs Calories</b></label>
+                                <input type="number" class="form-control rounded-pill" id="trainee-carbs-calories"
+                                    name="trainee-carbs-calories" placeholder="Enter Carbs Calories">
+                            </div>
+
+                            <!-- Trainee Protein Quantity -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-protein-quantity" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Protein Quantity (g)</b></label>
+                                <input type="number" class="form-control rounded-pill" id="trainee-protein-quantity"
+                                    name="trainee-protein-quantity" placeholder="Enter Protein Quantity">
+                            </div>
+
+                            <!-- Trainee Fat Quantity -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-fat-quantity" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Fat Quantity (g)</b></label>
+                                <input type="number" class="form-control rounded-pill" id="trainee-fat-quantity"
+                                    name="trainee-fat-quantity" placeholder="Enter Fat Quantity">
+                            </div>
+
+                            <!-- Trainee Carbs Quantity -->
+                            <div class="col-md-6 mb-3 form-inputs">
+                                <label for="trainee-carbs-quantity" class="form-label"
+                                    style="color:#3c3c3c; font-size:medium"><b>Trainee Carbs Quantity (g)</b></label>
+                                <input type="number" class="form-control rounded-pill" id="trainee-carbs-quantity"
+                                    name="trainee-carbs-quantity" placeholder="Enter Carbs Quantity">
+                            </div>
+
+                            <div style="text-align:center" class="form-inputs">
+                                <button type="submit" class="btn rounded-pill mt-2 text-white"
+                                    style="width:300px; max-width: 100%;background-color: #14153c;">Submit</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class='col-md-3'></div>
+                </div>
+            </div>
+
+            <!-- Footer Start -->
+            <footer class="footer">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-12 text-center">
+                            <script>
+                                document.write(new Date().getFullYear())
+                            </script> © Mags Studios - Developed by <b><a href="https://digimag.co.in"
+                                    target="_blank">DigiMAG</a></b>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+            <!-- end Footer -->
+
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- End Page content -->
+        <!-- ============================================================== -->
+
+    </div>
+    <!-- END wrapper -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const planRequirement = document.getElementById("trainee-requirement");
+            const calorieRecommendation = document.getElementById("trainee-calorie-recommendation");
+            const heightInput = document.getElementById("trainee-height");
+            const genderInput = document.getElementById("trainee-gender");
+            const idealWeightInput = document.getElementById("trainee-ideal-weight");
+
+            // Map plan requirements to their respective multipliers
+            const planMultipliers = {
+                "super-deficit": 20,
+                "deficit": 25,
+                "maintenance": 30,
+                "surplus": 35,
+                "surplus-40": 40,
+                "super-surplus": 45
+            };
+
+            // Auto-calculate ideal weight based on height and gender
+            function calculateIdealWeight() {
+                const height = parseInt(heightInput.value);
+                const gender = genderInput.value;
+
+                if (!isNaN(height) && (gender === "male" || gender === "female")) {
+                    idealWeightInput.value = gender === "male" ? height - 100 : height - 105;
+                    // After calculating ideal weight, update calorie recommendation if plan is selected
+                    updateCalorieRecommendation();
+                } else {
+                    idealWeightInput.value = "";
+                }
+            }
+
+            // Function to update calorie recommendation based on ideal weight and selected plan
+            function updateCalorieRecommendation() {
+                const selectedPlan = planRequirement.value;
+                const idealWeight = parseFloat(idealWeightInput.value);
+
+                if (selectedPlan && !isNaN(idealWeight) && planMultipliers[selectedPlan]) {
+                    // Calculate calorie recommendation as IBW * multiplier
+                    const calculatedCalories = Math.round(idealWeight * planMultipliers[selectedPlan]);
+                    calorieRecommendation.value = calculatedCalories;
+                }
+            }
+
+            // Event listeners
+            heightInput.addEventListener("input", calculateIdealWeight);
+            genderInput.addEventListener("change", calculateIdealWeight);
+            idealWeightInput.addEventListener("input", updateCalorieRecommendation);
+
+            // Update calorie recommendation when plan is selected
+            planRequirement.addEventListener("change", updateCalorieRecommendation);
+        });
+
+        // Keep your existing calculateNutrientCalories function
+        function calculateNutrientCalories() {
+            let totalCalories = parseFloat(document.getElementById("trainee-calorie-recommendation").value) || 0;
+            let proteinPercent = parseFloat(document.getElementById("trainee-daily-protein-intake").value) || 0;
+            let fatPercent = parseFloat(document.getElementById("trainee-daily-fat-intake").value) || 0;
+            let carbsPercent = parseFloat(document.getElementById("trainee-daily-carbs-intake").value) || 0;
+
+            // Calculate Calories for each macronutrient
+            let proteinCalories = (proteinPercent / 100) * totalCalories;
+            let fatCalories = (fatPercent / 100) * totalCalories;
+            let carbsCalories = (carbsPercent / 100) * totalCalories;
+
+            // Assign calculated values to the respective fields
+            document.getElementById("trainee-protein-calories").value = proteinCalories.toFixed(0);
+            document.getElementById("trainee-fat-calories").value = fatCalories.toFixed(0);
+            document.getElementById("trainee-carbs-calories").value = carbsCalories.toFixed(0);
+
+            // Calculate quantity based on macronutrient calories
+            // Protein = 4 kcal/g, Carbs = 4 kcal/g, Fat = 9 kcal/g
+            document.getElementById("trainee-protein-quantity").value = (proteinCalories / 4).toFixed(0);
+            document.getElementById("trainee-fat-quantity").value = (fatCalories / 9).toFixed(0);
+            document.getElementById("trainee-carbs-quantity").value = (carbsCalories / 4).toFixed(0);
+        }
+
+        // Attach event listener to calorie and macronutrient input fields
+        document.getElementById("trainee-calorie-recommendation").addEventListener("input", calculateNutrientCalories);
+        document.getElementById("trainee-daily-protein-intake").addEventListener("input", calculateNutrientCalories);
+        document.getElementById("trainee-daily-fat-intake").addEventListener("input", calculateNutrientCalories);
+        document.getElementById("trainee-daily-carbs-intake").addEventListener("input", calculateNutrientCalories);
+    </script>
+    <!-- Vendor js -->
+    <script src="assets/js/vendor.min.js"></script>
+
+    <!-- Daterangepicker js -->
+    <script src="assets/vendor/daterangepicker/moment.min.js"></script>
+    <script src="assets/vendor/daterangepicker/daterangepicker.js"></script>
+
+    <!-- Apex Charts js -->
+    <script src="assets/vendor/apexcharts/apexcharts.min.js"></script>
+
+    <!-- Vector Map js -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+        integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <script src="assets/vendor/admin-resources/jquery.vectormap/jquery-jvectormap-1.2.2.min.js"></script>
+    <script src="assets/vendor/admin-resources/jquery.vectormap/maps/jquery-jvectormap-world-mill-en.js"></script>
+
+    <!-- Dashboard App js -->
+    <script src="assets/js/pages/dashboard.js"></script>
+
+
+    <!-- App js -->
+    <script src="assets/js/app.min.js"></script>
+
+</body>
+
+</html>

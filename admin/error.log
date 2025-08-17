@@ -1,0 +1,9 @@
+[01-May-2025 07:49:03 Europe/Berlin] PHP Warning:  Undefined variable $db_host in C:\xampp\htdocs\mmc\admin\update-diet-plan.php on line 25
+[01-May-2025 07:49:03 Europe/Berlin] PHP Warning:  Undefined variable $db_name in C:\xampp\htdocs\mmc\admin\update-diet-plan.php on line 25
+[01-May-2025 07:49:03 Europe/Berlin] PHP Warning:  Undefined variable $db_user in C:\xampp\htdocs\mmc\admin\update-diet-plan.php on line 25
+[01-May-2025 07:49:03 Europe/Berlin] PHP Warning:  Undefined variable $db_pass in C:\xampp\htdocs\mmc\admin\update-diet-plan.php on line 25
+[01-May-2025 07:49:27 Europe/Berlin] PHP Warning:  Undefined variable $conn in C:\xampp\htdocs\mmc\admin\update-diet-plan.php on line 39
+[01-May-2025 07:49:27 Europe/Berlin] PHP Fatal error:  Uncaught Error: Call to a member function prepare() on null in C:\xampp\htdocs\mmc\admin\update-diet-plan.php:39
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\mmc\admin\update-diet-plan.php on line 39

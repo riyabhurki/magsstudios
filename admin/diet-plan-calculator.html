@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nutrition Plan Creator</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+      table,
+      th,
+      td {
+        border: 1px solid black;
+        border-collapse: collapse;
+        padding: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Nutrition Plan Creator</h2>
+
+    <label for="traineeID">Enter Trainee ID: </label>
+    <input type="number" id="traineeID" />
+    <button onclick="fetchTraineeDetails()">Fetch</button>
+
+    <h3>Trainee Details</h3>
+    <p><b>Name:</b> <span id="traineeName"></span></p>
+    <p><b>Daily Calories:</b> <span id="requiredCalories"></span></p>
+    <p><b>Protein Calories:</b> <span id="requiredProtein"></span></p>
+    <p><b>Fat Calories:</b> <span id="requiredFat"></span></p>
+    <p><b>Carbs Calories:</b> <span id="requiredCarbs"></span></p>
+
+    <h3>Calculated Nutrients</h3>
+    <p><b>Calories:</b> <span id="calculatedCalories">0</span></p>
+    <p><b>Protein Calories:</b> <span id="calculatedProtein">0</span></p>
+    <p><b>Fat Calories:</b> <span id="calculatedFat">0</span></p>
+    <p><b>Carbs Calories:</b> <span id="calculatedCarbs">0</span></p>
+
+    <h3>Food Item Selection</h3>
+    <label for="foodSelect">Select Food: </label>
+    <select id="foodSelect"></select>
+    <input
+      type="number"
+      id="foodQuantity"
+      placeholder="Quantity"
+      min="1"
+      value="1"
+    />
+    <button onclick="addFoodToDiet()">Add</button>
+
+    <h3>Nutrition Plan</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Food ID</th>
+          <th>Food Name</th>
+          <th>Protein Calories</th>
+          <th>Fat Calories</th>
+          <th>Carbs Calories</th>
+          <th>Quantity</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="dietTable"></tbody>
+    </table>
+
+    <button onclick="saveDietPlan()">Save Nutrition Plan</button>
+
+    <script>
+      let foodItems = [];
+      let selectedFoods = [];
+
+      function fetchTraineeDetails() {
+        let traineeID = $("#traineeID").val();
+        $.get("fetch-trainee.php?traineeID=" + traineeID, function (data) {
+          let trainee = JSON.parse(data);
+          if (trainee.error) {
+            alert(trainee.error);
+          } else {
+            $("#traineeName").text(trainee.traineeName);
+            $("#requiredCalories").text(
+              trainee.traineeDailyCalorieRecommendation
+            );
+            $("#requiredProtein").text(trainee.traineeProteinCalories);
+            $("#requiredFat").text(trainee.traineeFatCalories);
+            $("#requiredCarbs").text(trainee.traineeCarbsCalories);
+          }
+        });
+      }
+
+      function fetchFoodItems() {
+        $.get("fetch-food-items.php", function (data) {
+          foodItems = JSON.parse(data);
+          let options = "<option value=''>Select Food</option>";
+          foodItems.forEach((food) => {
+            options += `<option value="${food.foodItemID}" data-protein="${food.foodProtein}" 
+                        data-fat="${food.foodFat}" data-carbs="${food.foodCarbs}">${food.foodName}</option>`;
+          });
+          $("#foodSelect").html(options);
+        });
+      }
+
+      function addFoodToDiet() {
+        let foodItemID = $("#foodSelect").val();
+        let quantity = parseInt($("#foodQuantity").val());
+
+        if (!foodItemID || quantity < 1) return;
+
+        let food = foodItems.find((f) => f.foodItemID == foodItemID);
+        selectedFoods.push({ ...food, quantity });
+
+        updateDietTable();
+      }
+
+      function removeFoodFromDiet(foodItemID) {
+        selectedFoods = selectedFoods.filter(
+          (food) => food.foodItemID != foodItemID
+        );
+        updateDietTable();
+      }
+
+      function updateDietTable() {
+        let tableHTML = "";
+        let totalCalories = 0,
+          totalProtein = 0,
+          totalFat = 0,
+          totalCarbs = 0;
+
+        selectedFoods.forEach((food) => {
+          tableHTML += `<tr>
+                    <td>${food.foodItemID}</td>
+                    <td>${food.foodName}</td>
+                    <td>${food.foodProtein * food.quantity}</td>
+                    <td>${food.foodFat * food.quantity}</td>
+                    <td>${food.foodCarbs * food.quantity}</td>
+                    <td>${food.quantity}</td>
+                    <td><button onclick="removeFoodFromDiet(${food.foodItemID})">Remove</button></td>
+                </tr>`;
+
+          totalProtein += food.foodProtein * food.quantity;
+          totalFat += food.foodFat * food.quantity;
+          totalCarbs += food.foodCarbs * food.quantity;
+        });
+
+        $("#dietTable").html(tableHTML);
+        $("#calculatedProtein").text(totalProtein);
+        $("#calculatedFat").text(totalFat);
+        $("#calculatedCarbs").text(totalCarbs);
+      }
+
+      $(document).ready(fetchFoodItems);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+[2025-05-07 11:24:18] Exception caught: Unknown column 'updated_at' in 'field list'
+[07-May-2025 11:24:18 Europe/Berlin] PHP Fatal error:  Uncaught Error: Call to undefined method mysqli::inTransaction() in C:\xampp\htdocs\mmc\admin\update-diet-plan-2.php:301
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\mmc\admin\update-diet-plan-2.php on line 301
+[2025-05-07 11:27:25] PHP Error caught: The number of elements in the type definition string must match the number of bind variables
+[2025-05-07 11:29:47] PHP Error caught: The number of elements in the type definition string must match the number of bind variables
